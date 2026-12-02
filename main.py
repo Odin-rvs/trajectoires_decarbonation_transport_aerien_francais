@@ -1,8 +1,8 @@
-from src import (charger_fichier, overview_dataframe, graph_creation, arranger_dataframe_format_large, 
+from src import (charger_fichier, overview_dataframe, graph_creation, convertir_format_large_en_long, 
                  calcul_linear_line_a_b, coeff_linear_regression, prediction_wth_linear_regression, 
-                 rallongement_df, calcul_mae,calcul_mse,calcul_rmse,
+                 etendre_dataframe, calcul_mae,calcul_mse,calcul_rmse,
                  calcul_r2,calculer_metriques,rename_colonne,rename_colonne_wth_dico,preparer_df_LSN,
-                 creation_df_mix_passagers_emissions,load_pile_of_traffic_files,conversion_base_100,
+                 creation_df_mix_passagers_emissions,charger_fichiers_trafic,conversion_base_100,
                  preparer_df_energy_ocde)
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -23,7 +23,7 @@ def main():
 
     try:
         df_emissions = charger_fichier(EMISSIONS_TOT)
-        dic_df_traffic = load_pile_of_traffic_files(2000,2024)
+        dic_df_traffic = charger_fichiers_trafic(2000,2024)
         df_energy = charger_fichier(ENERGY,",",".")
     except FileNotFoundError:
             print(f"\n Le chemin fourni est invalide.\n")

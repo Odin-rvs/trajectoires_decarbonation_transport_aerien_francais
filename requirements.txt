@@ -4,8 +4,6 @@ contourpy==1.4.0
     # via matplotlib
 cycler==0.12.1
     # via matplotlib
-dotenv==0.9.9
-    # via statistiques
 fonttools==4.68.0
     # via matplotlib
 kiwisolver==1.5.1
