@@ -1,38 +1,78 @@
 """
-Fonctions définissant les hypothèses et les équations permettant de prédire les futures émissions du traffic aérien,
-et plus concrètement de modifier les colonnes émissions des dataframes du projet.
+Calcul des émissions du transport aérien selon différents scénarios
+de consommation énergétique et de décarbonation des carburants.
 
-Tu as des dataframes qui sont établis par rapport à des mesures du passé.
+La méthodologie repose sur trois étapes :
+    1. Estimation du trafic aérien à partir des projections de PIB.
+    2. Estimation de la consommation énergétique à partir du trafic.
+    3. Calcul des émissions en analyse du cycle de vie (ACV)
+       selon le mix énergétique et les intensités carbone des carburants.
 
-Pour l'instant tu ne les as pas modifiés.
-Il faudra créé une copie qui sera manipulée.
+Ce module intervient dans la troisième étape.
+"""
 
-Donc tu entraînes un algo statistique à parti des données actuelles.
-Puis tu fais une prédiction du traffic et tu utilises l'algo à partir de ça pour prédire les émissions.
-
- """
 import pandas as pd
 
-def calcul_emissions(df:pd.DataFrame,choix_user:dict,nom_colonne_energie):
-   """
-   L'énergie a été prédite à partir des évolutions du traffic aérien ,elles mêmes préditent par les prédictions de PIB.
 
-   PIB → Traffic → Énergie 
+def calcul_emissions(
+    df: pd.DataFrame,
+    choix_user: dict,
+    nom_colonne_energie,
+):
+    """
+    Calcule les émissions en analyse du cycle de vie (ACV)
+    à partir de la consommation énergétique et du mix de carburants.
 
-   Pq pas prédire les émissions directement à partir du traffic aérien futur ? 
+    Args:
+        df (pd.DataFrame): DataFrame contenant les consommations
+            énergétiques historiques ou prédites.
+        choix_user (dict): Dictionnaire des hypothèses du scénario.
+            Clés disponibles :
+                - proportion_saf : part énergétique des SAF,
+                  exprimée entre 0 et 1. Par défaut, 0.3.
+                - indice_carbone_kerosene : intensité carbone
+                  du kérosène. Par défaut, 89.
+                - indice_carbone_saf : intensité carbone
+                  des SAF. Par défaut, 70.
+        nom_colonne_energie (str): Nom de la colonne contenant
+            la consommation énergétique.
 
-   On se base sur les énergies au lieu de juste transposer avec le traffic pour pouvoir intégrer les SAF dans l'équation.
+    Returns:
+        pd.DataFrame: copie du DataFrame original contenant la colonne "em_acv",
+            correspondant aux émissions calculées en cycle de vie.
 
-   Étape principale : Choisir/trouver les algorithmes statistiques pour faire les prédictions.
+    Raises:
+        KeyError: Si la colonne énergétique demandée est absente
+            du DataFrame.
 
-   On va tester avec la régression linéaire. Mais on ne peut toujours pas le faire tant qu'on a pas eu le retour PIB→Traffic.
+    Notes:
+        Les émissions sont calculées en multipliant la consommation
+        énergétique par l'intensité carbone moyenne pondérée
+        des carburants.
 
-   Limite : On ne prend toujours pas en compte l'élasticité des prix des SAFs.
-   """
-   energy = df[nom_colonne_energie]
-   proportion_saf = choix_user.get("proportion_saf",0.3)
-   indice_carbone_kerosene = choix_user.get("indice_carbone_kerosene",89)
-   indice_carbone_saf = choix_user.get("indice_carbone_saf",70)
-   df["em_acv"] = energy*((1-proportion_saf)*indice_carbone_kerosene + proportion_saf*indice_carbone_saf)
-   return df
+        Les unités de consommation énergétique et d'intensité
+        carbone doivent être compatibles.
 
+        Le DataFrame original n'est pas modifié.
+        La colonne "em_acv" est créée ou remplacée dans la copie.
+
+        Les hypothèses du scénario ne sont pas explicitement validées.
+        La proportion de SAF est considérée comme exogène.
+        Le modèle ne tient pas compte de l'élasticité-prix des SAF
+        ni des contraintes liées à leur disponibilité.
+    """
+    df = df.copy()
+    energy = df[nom_colonne_energie]
+
+    proportion_saf = choix_user.get("proportion_saf", 0.3)
+    indice_carbone_kerosene = choix_user.get(
+        "indice_carbone_kerosene", 89
+    )
+    indice_carbone_saf = choix_user.get("indice_carbone_saf", 70)
+
+    df["em_acv"] = energy * (
+        (1 - proportion_saf) * indice_carbone_kerosene
+        + proportion_saf * indice_carbone_saf
+    )
+
+    return df
